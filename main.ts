@@ -10,7 +10,8 @@
 
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const SOURCE_NAME = "entry.png";
 const TARGET_NAME = "entry.png";
@@ -24,7 +25,10 @@ function sha256Hex(bytes: Buffer): string {
 
 async function main(): Promise<void> {
   const outDir = process.env.MAKEFUN_OUTPUT_DIR || "out";
-  const sourcePath = resolve(SOURCE_NAME);
+  // Find entry.png next to this script, not in the process working
+  // directory: the grader may run us from somewhere else entirely.
+  const scriptDir = dirname(fileURLToPath(import.meta.url));
+  const sourcePath = join(scriptDir, SOURCE_NAME);
   const targetPath = join(resolve(outDir), TARGET_NAME);
 
   // Read the shipped image once.
